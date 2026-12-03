@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="上传内核源码或完整 ZIP，查看真实执行进度、逐文件诊断和评测覆盖范围。">
+<meta name="theme-color" content="#f5f6f8"><title>Kernel Review · 内核工程评测</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="design.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到工作台</a>
+<header class="topbar"><a href="#home" class="brand"><span class="brand-mark" aria-hidden="true">K<span>r</span></span>Kernel Review</a><span class="service" id="service" role="status">正在连接本地服务</span></header>
+<main id="main">
+<div class="page-heading"><div><h1>内核工程评测</h1><p>从完整压缩包到逐文件诊断，每一步都看得见。</p></div><a class="text-link" href="#boundaries">查看评测范围 <span aria-hidden="true">↗</span></a></div>
+<div class="workspace">
+<aside class="sidebar" aria-label="提交与历史记录">
+<section class="upload-panel" aria-labelledby="upload-title"><h2 id="upload-title">提交一个工程</h2><p class="muted">可直接上传含文档、内嵌 ZIP 的作业包。</p>
+<label id="drop" class="dropzone" for="file"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg><strong>拖入文件，或点击选择</strong><span>ZIP / C / H / O / KO / ELF · 最大 512 MiB</span><input id="file" type="file" accept=".zip,.c,.h,.o,.ko,.elf"></label>
+<div class="picked"><span id="filename">尚未选择文件</span><span id="filesize"></span></div><button class="primary" id="analyze" disabled>开始工程评测 <span aria-hidden="true">→</span></button>
+<button id="show-task" class="return-task" type="button" hidden>查看当前评测进度 →</button><p id="err" class="error" role="alert" hidden></p><p class="upload-note">文件接收后在后台评测。刷新页面可恢复当前任务；请保持本地服务运行。</p></section>
+<section class="history-panel" aria-labelledby="history-title"><div class="section-line"><h2 id="history-title">评测记录</h2><span id="record-count" class="count">0</span><button id="refresh" class="text-button">刷新</button></div>
+<div class="history-tools"><label class="sr-only" for="q">筛选文件名</label><input id="q" type="search" placeholder="筛选文件名"><label class="sr-only" for="sort">记录排序</label><select id="sort"><option value="time">最近评测</option><option value="score">按得分</option></select></div>
+<p id="history-error" class="error" role="status" hidden></p><ul id="records" class="records"></ul></section>
+</aside>
+<div class="main-pane">
+<section id="task-panel" class="task-panel" aria-labelledby="task-title" hidden>
+<div class="section-line"><span id="task-badge" class="badge">正在评测</span><span id="elapsed" class="muted"></span></div><h2 id="task-title">等待任务</h2><p id="task-name" class="task-name"></p><p id="activity" role="status" aria-live="polite"></p><p id="connection" class="error" role="status" hidden></p>
+<details id="task-details" open><summary>执行阶段 <span id="task-stage-count"></span></summary><ol id="stages" class="stages"></ol></details>
+<div id="live-preview"></div><div id="file-progress" class="file-progress" hidden><div class="section-line"><span>静态检查</span><strong id="file-counter"></strong></div><progress id="progress" value="0" max="1" aria-label="实际已检查文件数量"></progress><p id="current-file" class="muted"></p></div>
+</section>
+<section id="report-entry" class="report-entry" hidden><div><h2>已选择工程</h2><p id="entry-name"></p></div><button id="open-report" type="button">查看工程报告 →</button></section>
+<section class="report-panel" aria-labelledby="report-title"><div class="report-toolbar"><a href="#home" class="back-link">← 返回评测工作台</a><h2 id="report-title">工程报告</h2><a id="dl" class="text-link" hidden>下载 JSON <span aria-hidden="true">↓</span></a></div>
+<div id="empty" class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h4"/></svg><h3>报告会在这里展开</h3><p>提交工程后，先查看上方实时进度。<br>识别、静态分析和 AI 结果会分别保留。</p><div class="empty-flow"><span>解压识别</span><span>静态检查</span><span>AI 评测</span><span>生成报告</span></div></div>
+<div id="report" hidden><div class="report-heading"><span id="report-status" class="badge"></span><span id="report-time" class="muted"></span><h3 id="report-name"></h3><p id="report-message" class="report-message"></p></div>
+<nav id="tabs" class="tabs" aria-label="报告内容"><button data-tab="overview" aria-pressed="true">评测概览</button><button data-tab="reasons" aria-pressed="false">评分理由</button><button data-tab="coverage" aria-pressed="false">覆盖范围</button><button data-tab="issues" aria-pressed="false">问题与建议</button><button data-tab="evidence" aria-pressed="false">AI 逐文件证据</button><button data-tab="diagnostics" aria-pressed="false">逐文件诊断</button><button data-tab="structure" aria-pressed="false">工程结构</button><button data-tab="execution" aria-pressed="false">执行记录</button></nav><div id="report-content" class="report-content"></div><div class="report-pager"><button id="prev-page" type="button">← 上一页</button><span id="page-count"></span><button id="next-page" type="button">下一页 →</button></div></div>
+</section>
+</div>
+</div>
+<section class="boundaries" id="boundaries" aria-labelledby="limits-title"><h2 id="limits-title">评测范围</h2><div><p><strong>工程包</strong> 支持最多 3 层内嵌 ZIP，累计最多 10000 个条目，实际展开的源码和必要产物最多 100 MiB；文档、Git 历史和安装包只记入排除清单。自动忽略 macOS 附带文件；文档保留在工程结构中。</p><p><strong>静态检查</strong> C 文件逐个分析，头文件通过包含关系参与检查。每次最多 200 个分析单元、总计 180 秒，超出范围会明确标记。</p><p><strong>AI 与构建</strong> AI 分批检查 C、头文件和汇编源码，智能体自动复核并解释五维分数，证据不足的疑点不扣分；有片段缺失时标注部分覆盖参考分。真实构建需要隔离运行器与对应工具链；评测不能替代内核运行验证。</p></div></section>
+</main><footer><span>Kernel Review · 操作系统课程评测工作台</span><span>本地服务 / Rust · Clang · DeepSeek</span></footer>
+</body></html>

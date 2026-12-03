@@ -1,0 +1,4 @@
+# Cargo was inheriting a broken Windows proxy at 127.0.0.1:7893.
+# Connect directly for this project without changing Windows proxy settings.
+[http]
+proxy = ""
